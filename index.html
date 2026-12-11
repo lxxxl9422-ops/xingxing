@@ -12,6 +12,8 @@
 <title>星星 · 暗夜校准</title>
 <style>
 :root{color-scheme:dark;background:#000;font:16px/1.6 system-ui,-apple-system,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#000;color:#fff;overscroll-behavior:none}body{overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible{outline:1px solid #512020;outline-offset:5px}[hidden]{display:none!important}#entry{position:fixed;inset:0;display:grid;place-items:center}#start{border:0;background:#000;color:#450b0b;padding:24px;min-height:64px;letter-spacing:.15em}#sight{position:fixed;top:env(safe-area-inset-top,0px);left:50%;width:26px;height:2px;transform:translateX(-50%);background:#3c0808;pointer-events:none}#hint{position:fixed;left:22px;right:22px;top:50%;transform:translateY(-50%);text-align:center;color:#480c0c;font-size:14px;white-space:pre-line;pointer-events:none}#retry{position:fixed;top:calc(50% + 65px);left:50%;transform:translateX(-50%);border:0;background:#000;color:#480c0c;padding:14px}#corner{position:fixed;left:0;bottom:0;width:88px;height:100px;touch-action:none;border:0;background:transparent;color:transparent;padding:0}#journal{position:fixed;inset:0;z-index:5;background:#000;overflow:auto;padding:24px max(20px,env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom));padding-top:calc(24px + env(safe-area-inset-top));-webkit-user-select:text;user-select:text}main{max-width:780px;margin:auto}h1{font-size:26px;font-weight:500;letter-spacing:.08em;margin:24px 0 4px}.sub{color:#aaa;font-size:14px}.tools{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}#journal button,#journal select,#journal input{background:#000;color:#fff;border:1px solid #555;border-radius:0;padding:8px 12px}#journal input{width:100px}#journal a{color:#ccc}#status{white-space:pre-line;font-size:14px;color:#bbb;border-top:1px solid #333;padding-top:18px}#entries{list-style:none;padding:0;margin:26px 0}#entries li{border-top:1px solid #444;padding:18px 0;break-inside:avoid}#entries strong{font-size:21px;font-weight:500}#entries .measure{font-variant-numeric:tabular-nums;color:#ddd}time{display:block;color:#aaa;font-size:13px}details{border-top:1px solid #333;padding-top:14px;margin-top:20px}summary{cursor:pointer}label{display:block;margin:16px 0}p{margin:12px 0}#empty{color:#aaa;padding:24px 0}.license{font-size:13px;color:#aaa}#storage-warning{color:#fff}.settings-note{font-size:14px;color:#aaa}
+
+#setup{position:fixed;inset:0;z-index:2;overflow:auto;background:#000;color:#8b2929;padding:calc(24px + env(safe-area-inset-top)) 24px calc(110px + env(safe-area-inset-bottom));font-size:15px}#setup main{max-width:480px}#setup h1{font-size:22px}#setup button{color:#a63838;background:#000;border:1px solid #4c1717;padding:12px;min-height:48px}#setup button:disabled{color:#4c1717;border-color:#251010;cursor:default}#setup-status{white-space:pre-line;border-top:1px solid #351010;padding-top:16px}#setup ol{padding-left:22px}#setup li{margin:10px 0}#setup-version{font-size:12px}#corner{z-index:3}#sound-result{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -20,13 +22,21 @@
 <div id="hint" role="status" hidden></div>
 <button id="retry" hidden type="button">重新请求权限</button>
 <button id="corner" type="button" aria-label="长按三秒打开观察日志" title="长按 3 秒打开日志"></button>
+<section id="setup" hidden aria-label="启动检查">
+<main><p id="setup-version">星星 · v1.1</p><h1>先确认能听见，再瞄准</h1>
+<ol><li>允许定位和“动作与方向”，调高媒体音量。</li><li>点“测试滴声”。若没听见，先点“备用声音试听”；它会自动成为后续命中的提示音。仍没声音时，请关闭静音模式并检查蓝牙输出。</li><li>iPhone：屏幕朝上平放，轻轻左右转动，等下方显示“方向就绪”；然后点“进入黑屏瞄准”。</li></ol>
+<div class="tools"><button id="setup-sound" type="button">测试滴声</button><button id="setup-media-sound" type="button">备用声音试听</button><button id="setup-retry" type="button">重新请求权限</button><button id="aim-start" type="button" disabled>进入黑屏瞄准</button></div>
+<p id="setup-sound-result" role="status"></p><div id="setup-status" role="status"></div>
+<p>进入后，伸直手臂，屏幕朝向自己，让手机背面朝向星空并缓慢扫动。只有命中内置 30 颗恒星之一才会滴一声；地面、树木、月亮或任意亮点不会自动触发。</p>
+<p>屏幕左下角长按 3 秒：查看日志、最近恒星与未响原因。瞄准时只留下顶部暗红短线。</p>
+</main></section>
 <section id="journal" role="dialog" aria-modal="true" aria-labelledby="journal-title" hidden>
 <main>
 <h1 id="journal-title">星星 · 观察日志</h1>
 <div class="sub">每一次滴声，记下一束遥远的光。</div>
-<div class="tools"><button id="close" type="button">返回黑屏</button><button id="export" type="button">导出 JSON</button><button id="sound" type="button">测试滴声</button></div>
+<div class="tools"><button id="close" type="button">返回黑屏</button><button id="export" type="button">导出 JSON</button><button id="sound" type="button">测试滴声</button><button id="media-sound" type="button">备用声音试听</button><button id="setup-open" type="button">启动检查</button></div>
 <p class="sub">打开日志时暂停匹配。时间按本机时区显示，导出保留 UTC；光年数为星表近似值。</p>
-<div id="status"></div><p id="storage-warning" hidden>浏览器禁止本地存储；本次记录仅在内存中，请及时导出。</p>
+<p id="sound-result" role="status"></p><div id="status"></div><p id="storage-warning" hidden>浏览器禁止本地存储；本次记录仅在内存中，请及时导出。</p>
 <p id="empty">尚无命中。返回黑屏，伸直手臂，用手机背面瞄向星空。</p><ol id="entries"></ol>
 <details><summary>校准与使用说明</summary>
 <p>先将手机竖屏、屏幕朝上平放片刻，远离磁吸壳、金属和磁铁；随后屏幕朝向自己，伸直手臂，用顶部暗红短线对齐目标。iOS 北向基准在平放时校准，抬起后由三维姿态追踪；可随时平放重新校准。</p>
@@ -2994,7 +3004,7 @@ const wrap=v=>((v%360)+360)%360;
 const signed=v=>wrap(v+180)-180;
 const finite=Number.isFinite;
 const $=id=>document.getElementById(id);
-const state={started:false,starting:false,observer:null,location:null,audio:null,wake:null,wakePending:false,wakeStatus:'尚未请求',permission:'尚未请求',sensor:null,source:'等待传感器',yawOffset:null,calSamples:[],lastAbsolute:-Infinity,lastEvent:-Infinity,declination:null,declinationError:'',visible:[],cooldowns:new Map(),logs:[],issues:new Map(),altOffset:3,azOffset:0,northRef:'magnetic',lastBeep:-Infinity,lastStatus:-Infinity};
+const state={started:false,starting:false,observer:null,location:null,audio:null,mediaAudio:null,mediaUnlocked:false,useMediaAudio:false,wake:null,wakePending:false,wakeStatus:'尚未请求',permission:'尚未请求',sensor:null,source:'等待传感器',yawOffset:null,calSamples:[],lastAbsolute:-Infinity,lastEvent:-Infinity,declination:null,declinationError:'',visible:[],cooldowns:new Map(),logs:[],issues:new Map(),altOffset:3,azOffset:0,northRef:'magnetic',lastBeep:-Infinity,lastStatus:-Infinity};
 const STORAGE='dark-star-journal-v1';
 try{const saved=JSON.parse(localStorage.getItem(STORAGE)||'[]');if(Array.isArray(saved))state.logs=saved.filter(x=>x&&typeof x.name==='string'&&typeof x.utc==='string'&&finite(x.azimuth)&&finite(x.altitude)&&finite(x.lightYears));}catch(e){$('storage-warning').hidden=false;}
 function issue(key,message){if(message)state.issues.set(key,message);else state.issues.delete(key);}
@@ -3071,16 +3081,28 @@ function orientation(event){
  const aim=vectorToAim(multiplyVector(matrix,[0,0,-1]),state.altOffset,state.azOffset+correction);
  if(aim)state.sensor={...aim,t:now,compassAccuracy:finite(event.webkitCompassAccuracy)?event.webkitCompassAccuracy:null};
 }
+function syncAudioStatus(){
+ if(state.useMediaAudio&&state.mediaUnlocked){issue('audio','');return;}
+ if(state.audio?.state==='running')issue('audio','');
+ else if(state.audio)issue('audio','音频已暂停，请点击“测试滴声”恢复。');
+}
 function unlockAudio(){
  try{
+  // iOS 17+ supports playback sessions; default ambient Web Audio may obey the silent switch.
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
   const Context=window.AudioContext||window.webkitAudioContext;if(!Context)throw Error('no audio');
-  if(!state.audio||state.audio.state==='closed')state.audio=new Context();
+  if(!state.audio||state.audio.state==='closed'){state.audio=new Context();state.audio.addEventListener('statechange',syncAudioStatus);}
   const resume=state.audio.resume();
   const buffer=state.audio.createBuffer(1,1,22050),source=state.audio.createBufferSource();source.buffer=buffer;source.connect(state.audio.destination);source.start();
-  return Promise.resolve(resume).then(()=>{issue('audio',state.audio.state==='running'?'':'音频暂停，点击重新请求权限。');}).catch(()=>issue('audio','音频未解锁，点击重新请求权限。'));
+  return Promise.resolve(resume).then(syncAudioStatus).catch(()=>issue('audio','音频未解锁，点击重新请求权限。'));
  }catch(e){issue('audio','此浏览器无法启动音频。');return Promise.resolve();}
 }
 function beep(){
+ if(state.useMediaAudio){
+  if(!state.mediaAudio||!state.mediaUnlocked)return false;
+  try{state.mediaAudio.currentTime=0;state.mediaAudio.play().catch(()=>{state.mediaUnlocked=false;issue('audio','备用声音被浏览器暂停，请再次点击“备用声音试听”。');});return true;}
+  catch(e){issue('audio','备用声音播放失败，请再次试听。');return false;}
+ }
  const ctx=state.audio;if(!ctx||ctx.state!=='running')return false;
  try{const oscillator=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime;
   oscillator.type='sine';oscillator.frequency.setValueAtTime(CONFIG.toneHz,t);
@@ -3089,6 +3111,22 @@ function beep(){
   oscillator.onended=()=>{oscillator.disconnect();gain.disconnect();};return true;
  }catch(e){issue('audio','提示音播放失败，请重新请求权限。');return false;}
 }
+function makeMediaBeep(){
+ // A tiny locally generated WAV lets Safari route the fallback through its media channel.
+ const rate=22050,count=Math.round(rate*CONFIG.toneSeconds),bytes=new Uint8Array(44+count*2),view=new DataView(bytes.buffer);
+ const word=(offset,text)=>{for(let i=0;i<text.length;i++)bytes[offset+i]=text.charCodeAt(i);};
+ word(0,'RIFF');view.setUint32(4,bytes.length-8,true);word(8,'WAVE');word(12,'fmt ');
+ view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
+ view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);
+ word(36,'data');view.setUint32(40,count*2,true);
+ for(let i=0;i<count;i++){
+  const t=i/rate,envelope=Math.min(1,t/0.006,(CONFIG.toneSeconds-t)/0.025);
+  view.setInt16(44+2*i,Math.round(0.35*Math.max(0,envelope)*Math.sin(2*Math.PI*CONFIG.toneHz*t)*32767),true);
+ }
+ const audio=new Audio(URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})));
+ audio.preload='auto';audio.volume=1;return audio;
+}
+function audioReady(){return state.useMediaAudio?state.mediaUnlocked:state.audio?.state==='running';}
 async function requestWake(){
  if(state.wake||state.wakePending||document.hidden||!state.started)return;
  if(!navigator.wakeLock){state.wakeStatus='浏览器不支持防息屏，请手动关闭自动锁屏';return;}
@@ -3118,26 +3156,56 @@ function requestOrientation(){
   return Promise.resolve(promise).then(result=>{state.permission=result==='granted'?'已授权':'已拒绝';issue('permission',result==='granted'?'':'姿态权限被拒绝，请允许“动作与方向”后重试。');}).catch(()=>{state.permission='授权失败';issue('permission','姿态授权失败，请用 HTTPS 在 Safari / Chrome 中打开。');});
  }catch(e){state.permission='不支持';issue('permission','此浏览器没有姿态传感器接口，请在手机上打开。');return Promise.resolve();}
 }
+function showSetup(){
+ $('setup').hidden=false;$('hint').hidden=true;$('retry').hidden=true;renderSetup();
+}
+function readyToAim(){
+ return !!(state.started&&state.observer&&state.sensor&&performance.now()-state.sensor.t<=CONFIG.sensorStaleMs&&audioReady()&&!state.issues.size);
+}
+function renderSetup(){
+ if($('setup').hidden)return;
+ const fresh=state.sensor&&performance.now()-state.sensor.t<=CONFIG.sensorStaleMs;
+ $('setup-status').textContent=[state.observer?'✓ 定位就绪':'○ 等待定位',fresh?'✓ 方向就绪':'○ 方向未就绪：iPhone 请屏幕朝上平放，轻轻转动',audioReady()?`✓ ${state.useMediaAudio?'备用声音':'Web Audio'}已就绪（请用试听确认听得到）`:'○ 音频未就绪',state.wakeStatus,...state.issues.values(),state.declinationError].filter(Boolean).join('\n');
+ $('aim-start').disabled=!readyToAim();$('setup-retry').disabled=state.starting;
+}
+function testSound(){
+ // resume() remains inside this real click handler; no GPS or sensor dependency.
+ state.useMediaAudio=false;
+ unlockAudio().then(()=>{const played=beep();$('sound-result').textContent=played?'已发送试音。若仍听不见，请调高媒体音量、关闭静音模式并检查蓝牙输出。':'音频未能播放，请用 Safari / Chrome 重新打开。';$('setup-sound-result').textContent=$('sound-result').textContent;renderSetup();renderStatus();});
+}
+function testMediaSound(){
+ try{
+  if(!state.mediaAudio)state.mediaAudio=makeMediaBeep();
+  state.useMediaAudio=true;state.mediaAudio.currentTime=0;
+  const result=state.mediaAudio.play(); // Keep play() in the tap handler for iOS.
+  Promise.resolve(result).then(()=>{
+   state.mediaUnlocked=true;issue('audio','');
+   $('sound-result').textContent='备用声音已播放，后续命中将使用备用声音。若仍听不见，请检查媒体音量和蓝牙输出。';
+   $('setup-sound-result').textContent=$('sound-result').textContent;renderSetup();renderStatus();
+  }).catch(()=>{state.mediaUnlocked=false;issue('audio','备用声音无法播放，请在 Safari 中直接打开并再次点击。');renderSetup();renderStatus();});
+ }catch(e){state.mediaUnlocked=false;issue('audio','备用声音无法播放，请在 Safari 中直接打开并再次点击。');renderSetup();}
+}
 function start(){
  if(state.starting)return;
  if(!window.isSecureContext){$('hint').hidden=false;$('hint').textContent='请通过 HTTPS 地址打开页面。';return;}
  state.started=true;state.starting=true;state.startedAt=performance.now();
- $('entry').hidden=true;$('sight').hidden=false;$('retry').hidden=true;
+ $('entry').hidden=true;$('sight').hidden=false;$('retry').hidden=true;showSetup();
  // All four calls begin in the original click stack, before any await or Promise callback.
  const audio=unlockAudio();const motion=requestOrientation();const gps=requestLocation();const wake=requestWake();
- Promise.allSettled([audio,motion,gps,wake]).then(()=>{state.starting=false;renderHint();});
+ Promise.allSettled([audio,motion,gps,wake]).then(()=>{state.starting=false;renderHint();renderSetup();});
  // Fullscreen is best-effort, after the four required permission/unlock calls.
  try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});}catch(e){}
  renderHint();
 }
 function renderHint(){
  if(!state.started||!$('journal').hidden)return;
+ if(!$('setup').hidden){renderSetup();return;}
  const pending=[...state.issues.values()];
  if(!state.observer&&!state.issues.has('gps'))pending.push('等待 GPS 位置…');
  if(state.location&&state.declinationError&&(state.northRef==='magnetic'||state.source.startsWith('iOS')))pending.push(state.declinationError);
  if(!state.sensor&&performance.now()-state.startedAt>6000&&!pending.length)pending.push('尚未收到可用姿态，请平放手机校准或检查传感器权限。');
  if(state.sensor&&performance.now()-state.sensor.t>CONFIG.sensorStaleMs)pending.push('传感器已暂停，请轻轻移动手机。');
- if(state.audio&&state.audio.state!=='running'&&!state.issues.has('audio'))pending.push('音频已暂停，点击重新请求权限。');
+ if(!state.useMediaAudio&&state.audio&&state.audio.state!=='running'&&!state.issues.has('audio'))pending.push('音频已暂停，点击重新请求权限。');
  $('hint').textContent=pending.join('\n');$('hint').hidden=!pending.length;
  $('retry').hidden=state.starting||!pending.length||pending.every(x=>x.includes('平放')||x.includes('正在获取'));
 }
@@ -3158,16 +3226,30 @@ function tick(){
  if(state.observer){try{state.visible=skyAt(date,state.observer);issue('engine','');}catch(e){issue('engine','星历计算失败，请重新加载页面。');state.visible=[];}}
  if(now-state.lastStatus>1000){renderHint();state.lastStatus=now;if(!$('journal').hidden)renderStatus();}
  const aim=state.sensor;
- if(!$('journal').hidden||!aim||now-aim.t>CONFIG.sensorStaleMs||!state.observer||state.issues.size||now-state.lastBeep<150)return;
+ if(!$('setup').hidden||!$('journal').hidden||!audioReady()||!aim||now-aim.t>CONFIG.sensorStaleMs||!state.observer||state.issues.size||now-state.lastBeep<150)return;
  const hit=matchStars(state.visible,aim,now);
  if(!hit||!beep())return;
  state.cooldowns.set(hit.star.id,now);state.lastBeep=now;
  state.logs.push({utc:date.toISOString(),name:hit.star.name,id:hit.star.id,lightYears:hit.star.lightYears,magnitude:hit.star.mag,azimuth:aim.azimuth,altitude:aim.altitude,rawAltitude:aim.rawAltitude,starAzimuth:hit.star.azimuth,starAltitude:hit.star.altitude,separation:hit.distance,altitudeOffset:state.altOffset,azimuthOffset:state.azOffset,source:state.source,northReference:state.source.startsWith('iOS')?'magnetic':state.northRef,declination:state.declination});
  saveLogs();
 }
+function matchingStatus(){
+ const aim=state.sensor,now=performance.now();
+ if(!state.started)return '未启动：先返回首页点击“启动校准”。';
+ if(!state.observer)return '未匹配：正在等待定位。';
+ if(!aim)return '未匹配：尚无北向校准后的瞄准方向。';
+ if(now-aim.t>CONFIG.sensorStaleMs)return '未匹配：方向数据已过期，请轻轻移动手机。';
+ if(!audioReady())return '未匹配：音频暂停，请点“测试滴声”或“备用声音试听”。';
+ if(state.issues.size)return '未匹配：请处理下方提示。';
+ if(aim.rawAltitude<0)return '手机背面正朝地面：请让背部摄像头方向抬向星空。';
+ const nearest=state.visible.map(star=>({star,distance:angularDistance(aim.azimuth,aim.altitude,star.azimuth,star.altitude)})).sort((a,b)=>a.distance-b.distance)[0];
+ if(!nearest)return '当前内置星表没有高于 10° 的恒星。';
+ const {star,distance}=nearest,remaining=Math.max(0,CONFIG.cooldownMs-(now-(state.cooldowns.get(star.id)??-Infinity)));
+ return `最近：${star.name}，还差 ${distance.toFixed(1)}°（需要 ≤ ${CONFIG.hitDegrees}°）\n该星方位 ${star.azimuth.toFixed(1)}° / 仰角 ${star.altitude.toFixed(1)}°`+(remaining>0?`\n该星冷却剩余 ${Math.ceil(remaining/1000)} 秒`:'')+(! $('journal').hidden?'\n日志打开中，命中提示音暂停。':'');
+}
 function renderStatus(){
  const p=state.location,s=state.sensor;
- $('status').textContent=[`${state.logs.length} 次命中 · ${state.visible.length} 颗星高于 10°`,p?`位置 ${p.latitude.toFixed(5)}°, ${p.longitude.toFixed(5)}° · GPS 精度约 ${Math.round(p.accuracy)} m`:'GPS 尚未就绪',`${state.source} · 权限：${state.permission}`,s?`当前方位 ${s.azimuth.toFixed(2)}° · 仰角 ${s.altitude.toFixed(2)}°（补偿前 ${s.rawAltitude.toFixed(2)}°）`:'尚无有效瞄准向量',s?.compassAccuracy!=null?`罗盘报告误差 ±${s.compassAccuracy.toFixed(1)}°`:'',finite(state.declination)?`当地磁偏角 ${state.declination.toFixed(2)}°`:'磁偏角尚未就绪',`音频：${state.audio?.state||'尚未解锁'} · ${state.wakeStatus}`,...state.issues.values(),state.declinationError].filter(Boolean).join('\n');
+ $('status').textContent=['版本 v1.1',matchingStatus(),`${state.logs.length} 次命中 · ${state.visible.length} 颗星高于 10°`,p?`位置 ${p.latitude.toFixed(5)}°, ${p.longitude.toFixed(5)}° · GPS 精度约 ${Math.round(p.accuracy)} m`:'GPS 尚未就绪',`${state.source} · 权限：${state.permission}`,s?`当前方位 ${s.azimuth.toFixed(2)}° · 仰角 ${s.altitude.toFixed(2)}°（补偿前 ${s.rawAltitude.toFixed(2)}°）`:'尚无有效瞄准向量',s?.compassAccuracy!=null?`罗盘报告误差 ±${s.compassAccuracy.toFixed(1)}°`:'',finite(state.declination)?`当地磁偏角 ${state.declination.toFixed(2)}°`:'磁偏角尚未就绪',`音频：${state.useMediaAudio?'备用声音 '+(state.mediaUnlocked?'已就绪':'未就绪'):(state.audio?.state||'尚未解锁')} · ${state.wakeStatus}`,...state.issues.values(),state.declinationError].filter(Boolean).join('\n');
 }
 function renderLogs(){
  $('entries').replaceChildren();$('empty').hidden=state.logs.length>0;
@@ -3180,8 +3262,8 @@ function renderLogs(){
  }
  renderStatus();
 }
-function openJournal(){cancelHold();$('journal').hidden=false;$('corner').hidden=true;$('entry').inert=true;$('hint').hidden=true;$('retry').hidden=true;renderLogs();$('close').focus({preventScroll:true});}
-function closeJournal(){$('journal').hidden=true;$('corner').hidden=false;$('entry').inert=false;unlockAudio();requestWake();renderHint();if(!state.started)$('start').focus({preventScroll:true});}
+function openJournal(){cancelHold();$('journal').hidden=false;$('corner').hidden=true;$('entry').inert=true;$('setup').inert=true;$('hint').hidden=true;$('retry').hidden=true;renderLogs();$('close').focus({preventScroll:true});}
+function closeJournal(){$('journal').hidden=true;$('corner').hidden=false;$('entry').inert=false;$('setup').inert=false;unlockAudio();requestWake();renderHint();if(!state.started)$('start').focus({preventScroll:true});}
 let holdTimer=null,holdPoint=null;
 function cancelHold(){clearTimeout(holdTimer);holdTimer=null;holdPoint=null;}
 $('corner').addEventListener('pointerdown',e=>{if(!e.isPrimary)return;cancelHold();e.preventDefault();holdPoint={x:e.clientX,y:e.clientY};$('corner').setPointerCapture(e.pointerId);holdTimer=setTimeout(openJournal,3000);});
@@ -3192,12 +3274,16 @@ $('corner').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e
 $('corner').addEventListener('keyup',cancelHold);
 $('corner').addEventListener('blur',cancelHold);
 $('start').addEventListener('click',start);$('retry').addEventListener('click',start);$('close').addEventListener('click',closeJournal);
-$('sound').addEventListener('click',()=>unlockAudio().then(()=>{beep();renderStatus();}));
+$('sound').addEventListener('click',testSound);$('setup-sound').addEventListener('click',testSound);
+$('media-sound').addEventListener('click',testMediaSound);$('setup-media-sound').addEventListener('click',testMediaSound);
+$('setup-retry').addEventListener('click',start);
+$('aim-start').addEventListener('click',()=>{if(!readyToAim())return;$('setup').hidden=true;renderHint();});
+$('setup-open').addEventListener('click',()=>{closeJournal();if(!state.started)start();else showSetup();});
 $('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),catalog:'HYG v4.1; distances approximate',entries:state.logs},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`星星日志-${new Date().toISOString().replace(/[:.]/g,'-')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);});
 for(const [id,key,min,max] of [['alt-offset','altOffset',-10,10],['az-offset','azOffset',-180,180]])$(id).addEventListener('change',e=>{const v=Number(e.target.value);state[key]=finite(v)?clamp(v,min,max):(key==='altOffset'?3:0);e.target.value=state[key];state.sensor=null;});
 $('north-ref').addEventListener('change',e=>{state.northRef=e.target.value;state.sensor=null;});
 window.addEventListener('deviceorientationabsolute',orientation,true);window.addEventListener('deviceorientation',orientation,true);
-document.addEventListener('visibilitychange',()=>{cancelHold();state.sensor=null;if(document.hidden){state.yawOffset=null;state.calSamples=[];saveLogs();}else if(state.started){state.startedAt=performance.now();updateDeclination();requestWake();if(state.audio)state.audio.resume().catch(()=>{});renderHint();}});
+document.addEventListener('visibilitychange',()=>{cancelHold();state.sensor=null;if(document.hidden){state.yawOffset=null;state.calSamples=[];saveLogs();}else if(state.started){state.startedAt=performance.now();updateDeclination();requestWake();if(state.audio)state.audio.resume().then(syncAudioStatus).catch(syncAudioStatus);renderHint();}});
 window.addEventListener('pagehide',()=>{saveLogs();state.sensor=null;if(state.wake)state.wake.release().catch(()=>{});});
 window.addEventListener('pageshow',()=>{if(state.started)requestWake();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('journal').hidden)closeJournal();if(e.key==='Tab'&&!$('journal').hidden){const list=[...$('journal').querySelectorAll('button,input,select,summary,a')].filter(x=>x.getClientRects().length);if(e.shiftKey&&document.activeElement===list[0]){e.preventDefault();list.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===list.at(-1)){e.preventDefault();list[0].focus();}}});
